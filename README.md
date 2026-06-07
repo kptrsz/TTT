@@ -4,6 +4,18 @@ A polished React Native (Expo) tic-tac-toe game with a configurable board, custo
 win conditions, single-player AI, and local pass-and-play multiplayer — built with
 micro-animations and haptic feedback throughout.
 
+## Screenshots
+
+| Home | Setup | Gameplay |
+| :--: | :--: | :--: |
+| ![Home](docs/screenshots/01-home.png) | ![Setup](docs/screenshots/02-setup.png) | ![Gameplay](docs/screenshots/03-gameplay.png) |
+| **Winning line** | **Winner** | **Premium teaser** |
+| ![Win](docs/screenshots/04-win.png) | ![Winner](docs/screenshots/05-winner-modal.png) | ![Premium](docs/screenshots/06-premium.png) |
+
+> Captured from the Expo web build. Regenerate with `node scripts/screenshots.js`
+> (builds the web bundle first with `expo export --platform web`, then drives it with
+> Playwright; set `CHROME_PATH` to a Chromium executable).
+
 ## Features (free MVP)
 
 - **Single player** vs AI with **Easy / Medium / Hard** difficulty.
