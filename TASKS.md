@@ -8,11 +8,13 @@ Legend: priority **P1** (next up) · **P2** (soon) · **P3** (later).
 ## Premium / monetization
 Build the paid tier teased in the MVP (`src/config/premium.ts`, `LockedOption`, `PremiumModal`).
 
-- [ ] **Subscription & entitlement gating — paywall foundation** (#2) · **P1**
-  - In-app purchase/subscription (RevenueCat or `expo-in-app-purchases`), an `isPremium`
-    entitlement source persisted across launches, a real paywall screen (replacing the
-    "coming soon" `PremiumModal`), and entitlement-aware limits replacing the hard caps in
-    `src/config/premium.ts`. **Foundation for the items below.**
+- [x] **Subscription & entitlement gating — paywall foundation** (#2) · **P1**
+  - Entitlement source of truth in `src/premium/` (`EntitlementContext` + a swappable
+    `PurchaseProvider` abstraction, persisted via AsyncStorage and refreshed on launch),
+    a real `PaywallScreen` (monthly/yearly + restore) replacing the "coming soon" modal,
+    and entitlement-aware limits (`getLimits(isPremium)`) replacing the hard caps in
+    `src/config/premium.ts`. A real IAP SDK (RevenueCat / `expo-in-app-purchases`) drops in
+    behind `PurchaseProvider`. **Foundation for the items below.**
 - [ ] **Multiple symbols per player** (#3) · **P2** · _depends on #2_
   - Extend `GameConfig`/turn logic for >1 mark per player; keep win attribution correct.
 - [ ] **3–5 player matches** (#4) · **P2** · _depends on #2_

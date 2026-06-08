@@ -1,19 +1,19 @@
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
-import React, { useState } from 'react';
+import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInDown, FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LockedOption from '../components/LockedOption';
-import PremiumModal from '../components/PremiumModal';
 import PrimaryButton from '../components/PrimaryButton';
 import { PREMIUM_FEATURES } from '../config/premium';
+import { useEntitlement } from '../premium/EntitlementContext';
 import { colors, playerColors, playerSymbols, spacing, typography } from '../theme/theme';
 import { RootStackParamList } from '../navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Home'>;
 
 export default function HomeScreen({ navigation }: Props) {
-  const [premium, setPremium] = useState<{ title: string; message: string } | null>(null);
+  const { isPremium } = useEntitlement();
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
@@ -46,28 +46,29 @@ export default function HomeScreen({ navigation }: Props) {
         </Animated.View>
 
         <Animated.View entering={FadeInUp.delay(300).duration(500)} style={styles.premiumSection}>
-          <Text style={styles.sectionLabel}>Coming soon</Text>
+          <Text style={styles.sectionLabel}>{isPremium ? 'Premium' : 'Unlock with Premium'}</Text>
           {PREMIUM_FEATURES.map((feature) => (
             <View key={feature.key} style={{ marginBottom: spacing.sm }}>
               <LockedOption
                 title={feature.title}
                 subtitle={feature.subtitle}
                 icon={feature.icon as never}
-                onPress={() =>
-                  setPremium({ title: feature.title, message: `${feature.subtitle}. Coming with Premium soon!` })
-                }
+                unlocked={isPremium}
+                onPress={() => navigation.navigate('Paywall', { highlight: feature.key })}
               />
             </View>
           ))}
+          {!isPremium ? (
+            <PrimaryButton
+              label="Go Premium"
+              icon="sparkles"
+              variant="secondary"
+              onPress={() => navigation.navigate('Paywall')}
+              style={{ marginTop: spacing.sm }}
+            />
+          ) : null}
         </Animated.View>
       </ScrollView>
-
-      <PremiumModal
-        visible={premium !== null}
-        title={premium?.title}
-        message={premium?.message}
-        onClose={() => setPremium(null)}
-      />
     </SafeAreaView>
   );
 }
