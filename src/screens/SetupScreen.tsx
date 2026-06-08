@@ -6,10 +6,10 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import LockedOption from '../components/LockedOption';
-import PremiumModal from '../components/PremiumModal';
 import PrimaryButton from '../components/PrimaryButton';
 import Stepper from '../components/Stepper';
-import { FREE_MAX_BOARD, FREE_MIN_BOARD, MIN_WIN_LENGTH } from '../config/premium';
+import { MIN_WIN_LENGTH } from '../config/premium';
+import { useEntitlement } from '../premium/EntitlementContext';
 import { Difficulty } from '../game/types';
 import { colors, radius, spacing, typography } from '../theme/theme';
 import { RootStackParamList } from '../navigation/types';
@@ -24,10 +24,10 @@ const DIFFICULTIES: { key: Difficulty; label: string; icon: keyof typeof Ionicon
 
 export default function SetupScreen({ route, navigation }: Props) {
   const { mode } = route.params;
+  const { isPremium, limits } = useEntitlement();
   const [size, setSize] = useState(3);
   const [winLength, setWinLength] = useState(3);
   const [difficulty, setDifficulty] = useState<Difficulty>('medium');
-  const [premium, setPremium] = useState<{ title: string; message: string } | null>(null);
 
   const onSizeChange = (next: number) => {
     setSize(next);
@@ -55,16 +55,13 @@ export default function SetupScreen({ route, navigation }: Props) {
           <Stepper
             label="Board size"
             value={size}
-            min={FREE_MIN_BOARD}
-            max={FREE_MAX_BOARD}
+            min={limits.minBoard}
+            max={limits.maxBoard}
             onChange={onSizeChange}
             format={(v) => `${v} × ${v}`}
-            hint={`${FREE_MIN_BOARD}–${FREE_MAX_BOARD} (free)`}
-            onExceedMax={() =>
-              setPremium({
-                title: 'Giant boards',
-                message: `Boards larger than ${FREE_MAX_BOARD} × ${FREE_MAX_BOARD} are a Premium feature. Coming soon!`,
-              })
+            hint={isPremium ? `${limits.minBoard}–${limits.maxBoard}` : `${limits.minBoard}–${limits.maxBoard} (free)`}
+            onExceedMax={
+              isPremium ? undefined : () => navigation.navigate('Paywall', { highlight: 'giant' })
             }
           />
         </Animated.View>
@@ -124,12 +121,8 @@ export default function SetupScreen({ route, navigation }: Props) {
               title="Add more players"
               subtitle="Play 3–5 way matches"
               icon="person-add"
-              onPress={() =>
-                setPremium({
-                  title: 'More players',
-                  message: 'Matches with 3–5 players are a Premium feature. Coming soon!',
-                })
-              }
+              unlocked={isPremium}
+              onPress={() => navigation.navigate('Paywall', { highlight: 'players' })}
             />
           </View>
         </Animated.View>
@@ -138,13 +131,6 @@ export default function SetupScreen({ route, navigation }: Props) {
       <View style={styles.footer}>
         <PrimaryButton label="Start game" icon="play" onPress={start} />
       </View>
-
-      <PremiumModal
-        visible={premium !== null}
-        title={premium?.title}
-        message={premium?.message}
-        onClose={() => setPremium(null)}
-      />
     </SafeAreaView>
   );
 }

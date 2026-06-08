@@ -28,16 +28,22 @@ micro-animations and haptic feedback throughout.
 - **Nice design & micro-animations**: spring symbol pop-in, animated turn indicator,
   pulsing winning line, button press feedback, screen transitions, and haptics.
 
-## Premium (coming soon — shown as locked teasers)
+## Premium
 
-These appear in the UI as locked "Premium" options and open a "coming soon" upsell.
-No payment is wired up yet.
+A subscription tier (monthly / yearly) unlocks the higher limits. Locked options
+open a real paywall screen with subscribe + restore-purchases; the granted
+entitlement is persisted locally and refreshed on launch.
 
 - More than 2 players (3–5 way matches)
 - Multiple symbols per player
 - Giant boards larger than 10×10
 
-The free/premium limits live in a single place: [`src/config/premium.ts`](src/config/premium.ts).
+The free/premium limits live in a single place
+([`src/config/premium.ts`](src/config/premium.ts)) via `getLimits(isPremium)`. The
+entitlement layer lives in [`src/premium/`](src/premium): a `PurchaseProvider`
+abstraction (currently a mock that simulates the store) sits behind
+`EntitlementContext`, so a real SDK — RevenueCat or `expo-in-app-purchases` — can
+be dropped in without touching the screens.
 
 ## Getting started
 
@@ -62,7 +68,8 @@ npm test
 
 ```
 src/
-  config/premium.ts      # free-tier limits + premium teaser copy
+  config/premium.ts      # free/premium tier limits + teaser copy
+  premium/               # entitlement source of truth (context, IAP provider, storage)
   theme/theme.ts         # colors, spacing, typography, player colors
   game/
     types.ts             # domain types
