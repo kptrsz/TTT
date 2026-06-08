@@ -1,3 +1,4 @@
+import { isRevenueCatConfigured } from './config';
 import { KeyValueStore, asyncStorageStore } from './storage';
 import {
   PREMIUM_ENTITLEMENT_ID,
@@ -67,6 +68,16 @@ export class MockPurchaseProvider implements PurchaseProvider {
   }
 }
 
-// The app-wide instance. Replace with a real `PurchaseProvider` implementation
-// when integrating the store SDK.
-export const purchases: PurchaseProvider = new MockPurchaseProvider();
+// The app-wide instance. Uses RevenueCat when a public SDK key is configured
+// (a real dev/EAS build), and falls back to the mock provider otherwise so the
+// paywall stays functional in Expo Go, tests and CI. `revenueCatProvider` is
+// imported lazily to keep the native module out of the mock path entirely.
+function createProvider(): PurchaseProvider {
+  if (isRevenueCatConfigured()) {
+    const { RevenueCatPurchaseProvider } = require('./revenueCatProvider');
+    return new RevenueCatPurchaseProvider();
+  }
+  return new MockPurchaseProvider();
+}
+
+export const purchases: PurchaseProvider = createProvider();

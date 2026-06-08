@@ -13,8 +13,13 @@ Build the paid tier teased in the MVP (`src/config/premium.ts`, `LockedOption`, 
     `PurchaseProvider` abstraction, persisted via AsyncStorage and refreshed on launch),
     a real `PaywallScreen` (monthly/yearly + restore) replacing the "coming soon" modal,
     and entitlement-aware limits (`getLimits(isPremium)`) replacing the hard caps in
-    `src/config/premium.ts`. A real IAP SDK (RevenueCat / `expo-in-app-purchases`) drops in
-    behind `PurchaseProvider`. **Foundation for the items below.**
+    `src/config/premium.ts`. **Foundation for the items below.**
+- [x] **RevenueCat in-app purchases** (part of #2) · **P1**
+  - `RevenueCatPurchaseProvider` (`react-native-purchases`) wired behind the
+    `PurchaseProvider` interface; live offerings + native purchase/restore reading the
+    `premium` entitlement. Auto-selected when a public SDK key is set (`.env`), with the
+    mock provider as the Expo Go / CI fallback. _Remaining: verify purchase + restore in
+    the App Store / Play sandbox on a dev build._
 - [ ] **Multiple symbols per player** (#3) · **P2** · _depends on #2_
   - Extend `GameConfig`/turn logic for >1 mark per player; keep win attribution correct.
 - [ ] **3–5 player matches** (#4) · **P2** · _depends on #2_

@@ -41,9 +41,33 @@ entitlement is persisted locally and refreshed on launch.
 The free/premium limits live in a single place
 ([`src/config/premium.ts`](src/config/premium.ts)) via `getLimits(isPremium)`. The
 entitlement layer lives in [`src/premium/`](src/premium): a `PurchaseProvider`
-abstraction (currently a mock that simulates the store) sits behind
-`EntitlementContext`, so a real SDK — RevenueCat or `expo-in-app-purchases` — can
-be dropped in without touching the screens.
+abstraction sits behind `EntitlementContext`, so the screens never touch the IAP
+backend directly.
+
+### In-app purchases (RevenueCat)
+
+Purchases are powered by [RevenueCat](https://www.revenuecat.com/)
+(`react-native-purchases`). The app picks its provider automatically:
+
+- **`RevenueCatPurchaseProvider`** when a public SDK key is configured — fetches
+  live offerings, runs the native purchase/restore flow, and reads the `premium`
+  entitlement from RevenueCat.
+- **`MockPurchaseProvider`** otherwise — simulates the store and persists the
+  entitlement locally, so the paywall stays fully functional in **Expo Go**,
+  local dev, and CI (where no native module / key is available).
+
+To enable real purchases, build a [development or EAS build](https://docs.expo.dev/develop/development-builds/introduction/)
+(RevenueCat does not run in Expo Go) and set the keys from `.env.example`:
+
+```bash
+cp .env.example .env
+# EXPO_PUBLIC_REVENUECAT_IOS_KEY=...
+# EXPO_PUBLIC_REVENUECAT_ANDROID_KEY=...
+```
+
+Configure matching subscription products + a `premium` entitlement in the
+RevenueCat dashboard; the paywall renders whatever the "current" offering
+returns.
 
 ## Getting started
 
@@ -69,7 +93,13 @@ npm test
 ```
 src/
   config/premium.ts      # free/premium tier limits + teaser copy
-  premium/               # entitlement source of truth (context, IAP provider, storage)
+  premium/               # entitlement source of truth
+    EntitlementContext.tsx # app-wide isPremium + purchase/restore
+    purchases.ts         # PurchaseProvider interface + mock + provider selection
+    revenueCatProvider.ts  # RevenueCat-backed provider (lazy native import)
+    products.ts          # subscription catalog + entitlement id
+    storage.ts           # AsyncStorage / in-memory key-value abstraction
+    config.ts            # RevenueCat key resolution
   theme/theme.ts         # colors, spacing, typography, player colors
   game/
     types.ts             # domain types
@@ -77,11 +107,12 @@ src/
     ai.ts                # Easy/Medium/Hard move selection (minimax + heuristics)
     *.test.ts            # unit tests
   components/            # Board, Cell, GameSymbol, Stepper, modals, buttons, …
-  screens/               # Home, Setup, Game
+  screens/               # Home, Setup, Game, Paywall
   navigation/            # native-stack navigator + route types
 ```
 
 ## Tech
 
 Expo SDK 56 · React Native 0.85 · TypeScript · React Navigation 7 ·
-react-native-reanimated 4 · expo-haptics.
+react-native-reanimated 4 · expo-haptics · RevenueCat (react-native-purchases) ·
+AsyncStorage.
