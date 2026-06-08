@@ -92,6 +92,12 @@ export default function GameScreen({ route, navigation }: Props) {
     setShowModal(false);
   }, [size]);
 
+  const handleHome = useCallback(() => {
+    if (modalTimer.current) clearTimeout(modalTimer.current);
+    setShowModal(false);
+    navigation.navigate('Home');
+  }, [navigation]);
+
   const boardDisabled =
     outcome.status !== 'playing' || thinking || (mode === 'single' && current === AI);
 
@@ -137,7 +143,7 @@ export default function GameScreen({ route, navigation }: Props) {
         visible={showModal}
         playerLabels={playerLabels}
         onPlayAgain={reset}
-        onHome={() => navigation.navigate('Home')}
+        onHome={handleHome}
       />
     </SafeAreaView>
   );
