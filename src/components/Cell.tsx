@@ -54,6 +54,7 @@ function Cell({ index, value, size, isWinning, disabled, onPress }: Props) {
     <Pressable
       onPress={() => onPress(index)}
       disabled={disabled || value !== null}
+      testID={`cell-${index}`}
       style={{ padding: 3 }}
     >
       <Animated.View
